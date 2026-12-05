@@ -670,7 +670,8 @@ def getHomePage(user: str, timeFrame: str): # MONTH/YEAR/ALL-TIME
             "Account_Balance": Account_Balance,
             "Auto_Scale": users[user]["Auto_Scale"],
             "settings": settings,
-            "Weekly_Login_Needed": users[user]["Weekly_Login_Needed"]
+            "Weekly_Login_Needed": users[user]["Weekly_Login_Needed"],
+            "gatewayNotConnected": users[user]["gatewayNotConnected"]
         }
     else:
         return {"status": "timeFrame not specified"}

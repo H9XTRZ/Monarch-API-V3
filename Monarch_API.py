@@ -229,7 +229,10 @@ user_format = {
         "current_day": None,
         "current_month": None,
         "current_year": None,
-        "user_timezone": ""
+        "user_timezone": "",
+        "Weekly_Login_Needed": False,
+        "gatewayNotConnected": False,
+        "weekly_login_creds": {}
     }
 
 @store.endpoint
@@ -523,22 +526,44 @@ def check_for_updates(user: str, local_version: str):
 
 @app.get("/ping") #
 @store.endpoint
-def Ping(user: str, version: str, connectedAccount: str, accountBalance: str):
+def Ping(user: str, version: str, connectedAccount: str, accountBalance: str, Weekly_Login_Needed: bool, gatewayNotConnected: bool):
     global users
     users[user]["Account_Balance"] = accountBalance
     users[user]["Version"] = version
     users[user]["Connected_Account"] = connectedAccount
     users[user]["Connection_status"] = "Online"
+    users[user]["Weekly_Login_Needed"] = Weekly_Login_Needed
+    users[user]["gatewayNotConnected"] = gatewayNotConnected
     users[user]["settings_applied"] = True
     newSettings = users[user]["settings"]
     users[user]["lastPingTime"] = time.time()
-    return {
+
+    response = {
         "status": "received",
-        "new_settings": newSettings
+        "new_settings": newSettings,
+        "weekly_login_creds": users[user]["weekly_login_creds"]
         }
+    # Clears after accessed
+    if users[user]["weekly_login_creds"]:
+        users[user]["weekly_login_creds"] = {}
 
-
+    return response
 # -------- App Endpoints -------- #
+
+@app.get("/re-login")
+@store.endpoint
+def re_login(user, username: str, password: str):
+    global users
+    if not userExists(user):
+        return UNE
+
+    users[user]["weekly_login_creds"] = {
+        "username": username,
+        "password": password
+    }
+    return {"status": "sent"}
+    
+
 
 @app.get("/set-auto-scale")
 @store.endpoint
@@ -612,7 +637,6 @@ def checkUpdatedSettingsStatus(user: str):
     
 
 
-
 @app.get("/get-home-page")
 @store.endpoint
 def getHomePage(user: str, timeFrame: str): # MONTH/YEAR/ALL-TIME
@@ -646,6 +670,7 @@ def getHomePage(user: str, timeFrame: str): # MONTH/YEAR/ALL-TIME
             "Account_Balance": Account_Balance,
             "Auto_Scale": users[user]["Auto_Scale"],
             "settings": settings,
+            "Weekly_Login_Needed": users[user]["Weekly_Login_Needed"]
         }
     else:
         return {"status": "timeFrame not specified"}

@@ -28,7 +28,6 @@ store = StateStore(database_path(), users=users, passwordToUser=passwordToUser,
 print(f"Persistent storage: {store.path}", flush=True)
 adminKey = "ab93d7f953a0dc076a16b6a0"
 
-Max_Cap_Allocation = 1_000_000
 
 UNE = {"status": "user does not exist"}
 
@@ -98,12 +97,13 @@ def tradeDataAggregator():
                 nextCheckTime = time.time()+ (60*5) # +5 min
         time.sleep(1 if inOperationHours() else 120)
 
+Max_Cap_Allocation = 2_000_000 # Dollars
 
 def Auto_Scale(user):
     global users, Max_Cap_Allocation
     try:
-        Cap_pct = 0.33
-        Res_pct = 0.06
+        Cap_pct = 0.70
+        Res_pct = 0.12
         current_balance = users[user]["Account_Balance"]
         current_balance = float(current_balance.removeprefix("$"))
         if current_balance <= 0:

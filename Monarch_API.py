@@ -232,7 +232,8 @@ user_format = {
         "user_timezone": "",
         "Weekly_Login_Needed": False,
         "gatewayNotConnected": False,
-        "weekly_login_creds": {}
+        "weekly_login_creds": {},
+        "Temp_IBKR_connection_status": False,
     }
 
 @store.endpoint
@@ -549,6 +550,29 @@ def Ping(user: str, version: str, connectedAccount: str, accountBalance: str, We
 
     return response
 # -------- App Endpoints -------- #
+
+@app.get("/update-connection-status") # After logged in successfully
+@store.endpoint
+def update_connection_status(user):
+    global users
+    if not userExists(user):
+        return UNE
+    
+    users[user]["Temp_IBKR_connection_status"] = True
+    return {"status": "updated"}
+
+
+@app.get("/get-IBKR-connection_status") # Phone calls after reconnect request
+@store.endpoint
+def get_IBKR_connections_status(user):
+    global users
+    if not userExists(user):
+        return UNE
+    status = users[user]["Temp_IBKR_connection_status"]
+    users[user]["Temp_IBKR_connection_status"] = False
+    return {"status": status}
+
+
 
 @app.get("/re-login")
 @store.endpoint
